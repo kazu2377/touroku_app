@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { signOut } from "@/app/actions/auth";
 import { AuthForm } from "@/app/components/auth-form";
 import { createClient } from "@/lib/supabase/server";
@@ -65,6 +67,20 @@ export default async function Home(props: { searchParams?: SearchParams }) {
                     ))
                   )}
                 </ul>
+                <div className="flex gap-3 pt-2">
+                  <Link
+                    href="/goals/new"
+                    className="inline-flex h-10 items-center justify-center rounded-lg bg-emerald-600 px-4 text-sm font-semibold uppercase tracking-[0.08em] text-white transition hover:bg-emerald-500"
+                  >
+                    目標を登録
+                  </Link>
+                  <Link
+                    href="/goals"
+                    className="inline-flex h-10 items-center justify-center rounded-lg border border-emerald-200 bg-white px-4 text-sm font-semibold text-emerald-800 transition hover:border-emerald-300 hover:bg-emerald-50"
+                  >
+                    一覧を見る
+                  </Link>
+                </div>
               </div>
             </div>
           ) : (
