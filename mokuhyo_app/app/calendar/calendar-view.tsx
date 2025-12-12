@@ -8,17 +8,23 @@ type CalendarEvent = {
   id: string;
   title: string;
   date: string; // YYYY-MM-DD
+  time?: string; // HH:MM (optional)
 };
 
 const initialEvents: CalendarEvent[] = [
-  { id: "e1", title: "サンプル予定", date: toYmd(new Date()) },
+  { id: "e1", title: "サンプル予定", date: toYmd(new Date()), time: "10:00" },
 ];
+
+function isValidTime(value: string) {
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
 
 export default function CalendarView() {
   const [currentMonth, setCurrentMonth] = useState(() => startOfMonth(new Date()));
   const [events, setEvents] = useState<CalendarEvent[]>(initialEvents);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [newTitle, setNewTitle] = useState("");
+  const [newTime, setNewTime] = useState("");
   const [dragOverDate, setDragOverDate] = useState<string | null>(null);
 
   const days = useMemo(() => getMonthGrid(currentMonth), [currentMonth]);
@@ -29,24 +35,36 @@ export default function CalendarView() {
       if (!map.has(event.date)) map.set(event.date, []);
       map.get(event.date)!.push(event);
     }
+    for (const [date, list] of map) {
+      list.sort((a, b) => {
+        const ta = a.time ?? "99:99";
+        const tb = b.time ?? "99:99";
+        return ta.localeCompare(tb);
+      });
+      map.set(date, list);
+    }
     return map;
   }, [events]);
 
   function openAddDialog(date: string) {
     setSelectedDate(date);
     setNewTitle("");
+    setNewTime("");
   }
 
   function addEvent() {
     if (!selectedDate) return;
     const title = newTitle.trim();
     if (!title) return;
+    const time = newTime.trim();
+    const normalizedTime = time && isValidTime(time) ? time : undefined;
     setEvents((prev) => [
       ...prev,
-      { id: `e${Date.now()}`, title, date: selectedDate },
+      { id: `e${Date.now()}`, title, date: selectedDate, time: normalizedTime },
     ]);
     setSelectedDate(null);
     setNewTitle("");
+    setNewTime("");
   }
 
   function onDragStart(id: string) {
@@ -163,9 +181,14 @@ export default function CalendarView() {
                     key={event.id}
                     draggable
                     onDragStart={onDragStart(event.id)}
-                    className="cursor-grab rounded-lg bg-indigo-50 px-2 py-1 text-xs text-indigo-900 shadow-sm active:cursor-grabbing"
-                    title="ドラッグして移動"
-                  >
+                  className="cursor-grab rounded-lg bg-indigo-50 px-2 py-1 text-xs text-indigo-900 shadow-sm active:cursor-grabbing"
+                  title="ドラッグして移動"
+                >
+                    {event.time ? (
+                      <span className="mr-1 font-semibold tabular-nums text-indigo-700">
+                        {event.time}
+                      </span>
+                    ) : null}
                     {event.title}
                   </div>
                 ))}
@@ -187,6 +210,15 @@ export default function CalendarView() {
               placeholder="予定のタイトル"
               className="mt-3 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100"
             />
+            <label className="mt-3 block text-xs font-semibold text-zinc-600">
+              時間（任意）
+            </label>
+            <input
+              type="time"
+              value={newTime}
+              onChange={(e) => setNewTime(e.target.value)}
+              className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm outline-none focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100"
+            />
             <div className="mt-4 flex justify-end gap-2">
               <button
                 onClick={() => setSelectedDate(null)}
@@ -207,4 +239,3 @@ export default function CalendarView() {
     </div>
   );
 }
-

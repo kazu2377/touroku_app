@@ -14,7 +14,7 @@ export default function CalendarPage() {
             </p>
             <h1 className="mt-3 text-3xl font-semibold text-zinc-950">予定管理</h1>
             <p className="mt-1 text-sm text-zinc-700">
-              予定を追加し、ドラッグ＆ドロップで日付を変更できます（DB未接続）。
+              予定を追加し、時間も設定できます。ドラッグ＆ドロップで日付を変更可能です（DB未接続）。
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -32,4 +32,3 @@ export default function CalendarPage() {
     </div>
   );
 }
-
