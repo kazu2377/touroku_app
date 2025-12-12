@@ -61,3 +61,31 @@ export async function moveEventAction(input: {
   return {};
 }
 
+export async function updateEventAction(input: {
+  id: string;
+  title?: string;
+  date?: string;
+  time?: string | null;
+}): Promise<{ data?: EventRow; error?: string }> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+  if (userError || !user) redirect("/");
+
+  const update: Record<string, unknown> = {};
+  if (input.title !== undefined) update.title = input.title.trim();
+  if (input.date !== undefined) update.date = input.date;
+  if (input.time !== undefined) update.time = input.time;
+
+  const { data, error } = await supabase
+    .from("events")
+    .update(update)
+    .eq("id", input.id)
+    .select("id, title, date, time, created_at")
+    .single();
+
+  if (error) return { error: error.message };
+  return { data: data as EventRow };
+}
