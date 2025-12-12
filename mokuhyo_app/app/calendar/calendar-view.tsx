@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useTransition } from "react";
 
 import { WEEKDAYS_JA, addMonths, getMonthGrid, isSameDay, startOfMonth, toYmd } from "./calendar-utils";
+import { createEventAction, moveEventAction } from "@/app/actions/events";
 
 type CalendarEvent = {
   id: string;
@@ -11,21 +12,18 @@ type CalendarEvent = {
   time?: string; // HH:MM (optional)
 };
 
-const initialEvents: CalendarEvent[] = [
-  { id: "e1", title: "サンプル予定", date: toYmd(new Date()), time: "10:00" },
-];
-
 function isValidTime(value: string) {
   return /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 }
 
-export default function CalendarView() {
+export default function CalendarView({ initialEvents = [] }: { initialEvents?: CalendarEvent[] }) {
   const [currentMonth, setCurrentMonth] = useState(() => startOfMonth(new Date()));
   const [events, setEvents] = useState<CalendarEvent[]>(initialEvents);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [newTitle, setNewTitle] = useState("");
   const [newTime, setNewTime] = useState("");
   const [dragOverDate, setDragOverDate] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
 
   const days = useMemo(() => getMonthGrid(currentMonth), [currentMonth]);
 
@@ -58,13 +56,29 @@ export default function CalendarView() {
     if (!title) return;
     const time = newTime.trim();
     const normalizedTime = time && isValidTime(time) ? time : undefined;
-    setEvents((prev) => [
-      ...prev,
-      { id: `e${Date.now()}`, title, date: selectedDate, time: normalizedTime },
-    ]);
-    setSelectedDate(null);
-    setNewTitle("");
-    setNewTime("");
+    startTransition(async () => {
+      const { data, error } = await createEventAction({
+        title,
+        date: selectedDate,
+        time: normalizedTime ?? null,
+      });
+      if (error || !data) {
+        alert(`保存に失敗しました: ${error ?? "unknown error"}`);
+        return;
+      }
+      setEvents((prev) => [
+        ...prev,
+        {
+          id: data.id,
+          title: data.title,
+          date: data.date,
+          time: data.time ?? undefined,
+        },
+      ]);
+      setSelectedDate(null);
+      setNewTitle("");
+      setNewTime("");
+    });
   }
 
   function onDragStart(id: string) {
@@ -82,6 +96,12 @@ export default function CalendarView() {
       setEvents((prev) =>
         prev.map((event) => (event.id === id ? { ...event, date } : event))
       );
+      startTransition(async () => {
+        const { error } = await moveEventAction({ id, date });
+        if (error) {
+          alert(`移動の保存に失敗しました: ${error}`);
+        }
+      });
       setDragOverDate(null);
     };
   }
@@ -228,9 +248,10 @@ export default function CalendarView() {
               </button>
               <button
                 onClick={addEvent}
+                disabled={isPending}
                 className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
               >
-                追加
+                {isPending ? "保存中..." : "追加"}
               </button>
             </div>
           </div>

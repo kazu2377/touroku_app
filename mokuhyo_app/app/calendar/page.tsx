@@ -1,8 +1,38 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import CalendarView from "./calendar-view";
+import { createClient } from "@/lib/supabase/server";
 
-export default function CalendarPage() {
+type EventRow = {
+  id: string;
+  title: string;
+  date: string;
+  time: string | null;
+};
+
+export default async function CalendarPage() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError || !user) {
+    redirect("/");
+  }
+
+  const { data } = await supabase
+    .from("events")
+    .select("id, title, date, time")
+    .order("date", { ascending: true })
+    .order("time", { ascending: true, nullsFirst: false });
+
+  const initialEvents = (data as EventRow[] | null)?.map((event) => ({
+    ...event,
+    time: event.time ? event.time.slice(0, 5) : undefined,
+  })) ?? [];
+
   return (
     <div className="relative min-h-screen bg-gradient-to-br from-[#f7f5ff] via-white to-[#e9f0ff] px-6 py-12 text-zinc-900">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(99,102,241,0.08),transparent_35%),radial-gradient(circle_at_80%_0%,rgba(34,197,235,0.1),transparent_30%)]" />
@@ -27,7 +57,7 @@ export default function CalendarPage() {
           </div>
         </div>
 
-        <CalendarView />
+        <CalendarView initialEvents={initialEvents} />
       </div>
     </div>
   );
