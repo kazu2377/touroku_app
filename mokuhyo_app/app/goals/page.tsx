@@ -23,7 +23,7 @@ export default async function GoalsPage() {
   const { data } = await supabase
     .from("goals")
     .select("id, content, created_at")
-    .eq("user_id", user.id)
+    // .eq("user_id", user.id)
     .order("created_at", { ascending: false });
 
   const goals: Goal[] = data ?? [];
@@ -37,9 +37,7 @@ export default async function GoalsPage() {
             <p className="inline-flex rounded-full bg-white/70 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-zinc-600 shadow-sm ring-1 ring-black/5">
               ゴール一覧
             </p>
-            <h1 className="mt-3 text-3xl font-semibold text-zinc-950">
-              登録した目標
-            </h1>
+            <h1 className="mt-3 text-3xl font-semibold text-zinc-950">登録した目標</h1>
             <p className="mt-1 text-sm text-zinc-700">
               新規登録や編集を行うと、自動で最新の一覧に更新されます。
             </p>

@@ -1,18 +1,27 @@
-'use client';
+"use client";
 
-import { useActionState } from "react";
 import { createGoalAction, type GoalActionState } from "@/app/actions/goals";
+import { useActionState, useState } from "react";
 
 const initialState: GoalActionState = { message: "" };
 
+function Child() {
+  console.log("Child render");
+  return <div>子の値</div>;
+}
+
 export function GoalForm() {
-  const [state, formAction, pending] = useActionState(
-    createGoalAction,
-    initialState
-  );
+  const [state, formAction, pending] = useActionState(createGoalAction, initialState);
+
+  const [count, setCount] = useState(0);
+
+  console.log("Parent render");
 
   return (
     <div className="w-full max-w-2xl rounded-2xl border border-zinc-200 bg-white/80 p-8 shadow-sm backdrop-blur">
+      <button onClick={() => setCount(count + 1)}> +1 </button>
+      <Child />
+
       <form action={formAction} className="space-y-6">
         <label className="block space-y-2">
           <span className="text-sm font-medium text-zinc-800">目標の内容</span>
@@ -39,9 +48,7 @@ export function GoalForm() {
       {state?.message ? (
         <p
           className={`mt-4 rounded-xl px-4 py-3 text-sm ${
-            state.success
-              ? "bg-emerald-50 text-emerald-700"
-              : "bg-amber-50 text-amber-800"
+            state.success ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"
           }`}
         >
           {state.message}
