@@ -26,6 +26,22 @@ export default async function GoalsPage() {
     // .eq("user_id", user.id)
     .order("created_at", { ascending: false });
 
+  const { data: profileData, error: profileError } = await supabase
+    .from("profiles")
+    .select("role")
+    .single();
+
+  console.log(profileData);
+
+  if (profileError || !profileData) {
+    redirect("/"); // または別ページ
+  }
+
+  if (profileData.role === "admin") {
+    // 管理者画面を表示
+    console.log("Admin access granted");
+  }
+
   const goals: Goal[] = data ?? [];
 
   return (
