@@ -17,7 +17,7 @@ export default async function GoalsPage() {
   } = await supabase.auth.getUser();
 
   if (userError || !user) {
-    redirect("/");
+    redirect("/403");
   }
 
   const { data } = await supabase
@@ -34,7 +34,7 @@ export default async function GoalsPage() {
   console.log(profileData);
 
   if (profileError || !profileData) {
-    redirect("/"); // または別ページ
+    redirect("/403");
   }
 
   if (profileData.role === "admin") {
